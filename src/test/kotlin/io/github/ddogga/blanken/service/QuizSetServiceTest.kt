@@ -3,6 +3,7 @@ package io.github.ddogga.blanken.service
 import io.github.ddogga.blanken.domain.OauthProvider
 import io.github.ddogga.blanken.domain.quiz.Category
 import io.github.ddogga.blanken.domain.quiz.Quiz
+import io.github.ddogga.blanken.domain.quiz.QuizRevision
 import io.github.ddogga.blanken.domain.quiz.QuizSet
 import io.github.ddogga.blanken.domain.user.User
 import io.github.ddogga.blanken.domain.user.UserRole
@@ -28,6 +29,7 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import org.junit.jupiter.api.Test
+import org.springframework.context.ApplicationEventPublisher
 import java.time.Instant
 import java.util.Optional
 import kotlin.test.assertEquals
@@ -51,7 +53,8 @@ class QuizSetServiceTest {
 	private val userRepository = mockk<UserRepository>()
 	private val categoryRepository = mockk<CategoryRepository>()
 	private val quizRevisionRepository = mockk<QuizRevisionRepository>()
-	private val quizSetService = QuizSetService(quizSetRepository, userRepository, categoryRepository, quizRevisionRepository)
+	private val eventPublisher = mockk<ApplicationEventPublisher>(relaxed = true)
+	private val quizSetService = QuizSetService(quizSetRepository, userRepository, categoryRepository, quizRevisionRepository, eventPublisher)
 
 	@Test
 	fun `퀴즈셋을_정상적으로_생성한다`() {
@@ -283,8 +286,19 @@ class QuizSetServiceTest {
 		every { quizSetRepository.existsByOwnerIdAndTitle(OWNER_ID, NEW_TITLE) } returns false
 		every { categoryRepository.findById(CATEGORY_ID_3) } returns Optional.of(category(CATEGORY_ID_3, "일상회화"))
 		every { quizSetRepository.flush() } just Runs
-		// 퀴즈 내용이 바뀌면 스냅샷을 저장한다 (반환값은 쓰지 않으므로 받은 엔티티를 그대로 돌려준다)
-		every { quizRevisionRepository.save(any()) } answers { firstArg() }
+		// 퀴즈 내용이 바뀌면 스냅샷을 저장한다. 서비스가 반환된 리비전의 id 를 퀴즈에 기록하므로(`latestRevisionId`)
+		// DB 가 IDENTITY id 를 채워 주는 동작을 흉내 내 id 가 있는 엔티티를 돌려준다.
+		every { quizRevisionRepository.save(any()) } answers {
+			val revision = firstArg<QuizRevision>()
+			QuizRevision(
+				quizId = revision.quizId,
+				sentence = revision.sentence,
+				answers = revision.answers,
+				hint = revision.hint,
+				translation = revision.translation,
+				id = REVISION_ID,
+			)
+		}
 	}
 
 	private fun createRequest(
@@ -380,6 +394,7 @@ class QuizSetServiceTest {
         private const val PROVIDER_ID = "122"
 		private const val QUIZ_ID_1 = 10L
 		private const val QUIZ_ID_2 = 11L
+		private const val REVISION_ID = 100L
 		private const val SENTENCE = "She decided to {{}} the meeting until next week."
 		private const val ANSWER = "postpone"
 		private const val NEW_SENTENCE = "Please {{}} the attached document before Friday."

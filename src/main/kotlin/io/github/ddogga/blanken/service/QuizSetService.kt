@@ -11,6 +11,7 @@ import io.github.ddogga.blanken.dto.quiz.QuizSetCreateRequest
 import io.github.ddogga.blanken.dto.quiz.QuizSetDetailResponse
 import io.github.ddogga.blanken.dto.quiz.QuizSetResponse
 import io.github.ddogga.blanken.dto.quiz.QuizSetUpdateRequest
+import io.github.ddogga.blanken.event.QuizSetCreatedEvent
 import io.github.ddogga.blanken.exception.CategoryNotFoundException
 import io.github.ddogga.blanken.exception.QuizNotFoundException
 import io.github.ddogga.blanken.exception.QuizSetAccessDeniedException
@@ -21,6 +22,7 @@ import io.github.ddogga.blanken.repository.CategoryRepository
 import io.github.ddogga.blanken.repository.QuizRevisionRepository
 import io.github.ddogga.blanken.repository.QuizSetRepository
 import io.github.ddogga.blanken.repository.UserRepository
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
@@ -32,7 +34,8 @@ class QuizSetService(
     private val quizSetRepository: QuizSetRepository,
     private val userRepository: UserRepository,
     private val categoryRepository: CategoryRepository,
-    private val quizRevisionRepository: QuizRevisionRepository
+    private val quizRevisionRepository: QuizRevisionRepository,
+    private val eventPublisher: ApplicationEventPublisher,
 ) {
 
     @Transactional
@@ -51,7 +54,14 @@ class QuizSetService(
             visibility = request.visibility,
         )
 
-        return QuizSetResponse.from(quizSetRepository.save(quizSet))
+        val savedQuizSet = quizSetRepository.save(quizSet)
+
+        // 비공개 퀴즈셋은 알리지 않음
+        if (savedQuizSet.visibility == Visibility.PUBLIC) {
+            eventPublisher.publishEvent(QuizSetCreatedEvent.from(savedQuizSet))
+        }
+
+        return QuizSetResponse.from(savedQuizSet)
     }
 
 

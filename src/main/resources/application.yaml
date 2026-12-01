@@ -74,6 +74,17 @@ spring:
     redis:
       host: localhost
       port: 6379
+  task:
+    execution:
+      thread-name-prefix: async-     # 로그에서 비동기 스레드를 구분하기 위해. 요청 스레드의 경우 http-nio-로 찍힘
+      pool:
+        core-size: 4
+        max-size: 8                  # 작업을 기다리는 큐가 다 찼을 때 늘릴 수 있는 최대 스레드 수
+        queue-capacity: 1000         # 스레드가 다 동작중일 때 작업이 기다리는 큐의 크기. 기본값은 무제한. 무제한이면 max-size 까지 스레드가 늘지 않는다
+      shutdown:
+        await-termination: true      # 서버 종료 시 큐에 남은 작업을 처리고 종료함.
+        await-termination-period: 10s   # 남은 작업 처리를 위한 종료 대기를 최대 10초까지만 함.
+
 app:
   jwt:
     secret: ${JWT_SECRET} # 서버가 JWT를 발급할 떄 사용할 서명키
