@@ -49,6 +49,11 @@ class StudyHistoryService(
         // 학습 기록 생성 여부 확인
         val existing = studyHistoryRepository.findByUserIdAndQuizSetId(userId, quizSetId)
 
+        // 멱등: 호출 전 확인과 이 조회 사이에 같은 세션의 완주가 커밋됐을 수 있으므로 트랜잭션 안에서 다시 확인
+        if (existing != null && existing.isRecordedBy(session.sessionId)) {
+            return StudyHistoryResponse.from(existing)
+        }
+
         val completion = toCompletion(session, quizSetId, existing)
 
         val history = existing
