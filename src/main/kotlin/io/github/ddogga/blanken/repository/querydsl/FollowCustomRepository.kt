@@ -9,4 +9,6 @@ interface FollowCustomRepository {
 
     fun getFollowers(followeeId: Long, cursor: Long?, size: Int): List<FollowerResponse>
 
+    fun findQuizSetCreatedReceiverIds(followeeId: Long): List<Long>
+
 }

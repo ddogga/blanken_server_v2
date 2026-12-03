@@ -55,6 +55,9 @@ class FollowService (
         )
     }
 
+    /**
+     * 해당 유저를 팔로우한 유저 목록을 조회
+     */
     fun getFollowers(userId: Long, cursor: Long?, size: Int): CursorResponse<FollowerResponse> {
 
         val followers = followRepository.getFollowers(userId, cursor, size)
@@ -68,6 +71,9 @@ class FollowService (
             hasNext
         )
     }
+
+    fun getQuizSetCreatedReceiverIds(followeeId: Long): List<Long> =
+        followRepository.findQuizSetCreatedReceiverIds(followeeId)
 
     private fun findUserById(userId : Long): User {
         return userRepository.findByIdOrNull(userId)

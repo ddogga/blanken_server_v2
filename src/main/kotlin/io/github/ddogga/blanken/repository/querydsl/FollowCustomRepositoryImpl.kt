@@ -63,4 +63,20 @@ class FollowCustomRepositoryImpl (
             .limit(size.toLong() + 1)
             .fetch()
     }
+
+    override fun findQuizSetCreatedReceiverIds(followeeId: Long): List<Long> {
+
+        return queryFactory
+            .select(user.id)
+            .from(follow)
+            .join(follow.follower, user)
+            .where(
+                follow.followee.id.eq(followeeId),
+                follow.notifyQuizSetCreated.isTrue,
+                user.userStatus.eq(UserStatus.ACTIVE),
+            )
+            .fetch()
+    }
+
+
 }

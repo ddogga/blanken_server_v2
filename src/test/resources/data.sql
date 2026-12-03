@@ -363,3 +363,25 @@ CROSS JOIN users t
 WHERE t.provider = 'KAKAO' AND t.provider_id = 'seed-blanken'
 ORDER BY f.n
 ON CONFLICT (follower_id, followee_id) DO NOTHING;
+
+-- ──────────────────────────────────────────────────────────────────────────
+-- 퀴즈 리비전 (스냅샷) — V5·V6 마이그레이션과 같은 방식
+-- 학습 세션이 Quiz.toSnapshot() 에서 latest_revision_id 를 요구하므로, 시드 퀴즈마다 첫 리비전을 만들고 연결한다.
+-- 이미 리비전이 있는 퀴즈는 건너뛰어 여러 번 실행해도 안전하다.
+-- ──────────────────────────────────────────────────────────────────────────
+INSERT INTO quiz_revision (quiz_id, sentence, answers, hint, translation, created_at)
+SELECT q.id, q.sentence, q.answers, q.hint, q.translation, now()
+FROM quiz q
+WHERE q.latest_revision_id IS NULL
+  AND NOT EXISTS (SELECT 1 FROM quiz_revision r WHERE r.quiz_id = q.id);
+
+UPDATE quiz q
+SET latest_revision_id = r.max_id
+FROM (
+    SELECT quiz_id, max(id) AS max_id
+    FROM quiz_revision
+    WHERE quiz_id IS NOT NULL
+    GROUP BY quiz_id
+) r
+WHERE q.id = r.quiz_id
+  AND q.latest_revision_id IS NULL;
