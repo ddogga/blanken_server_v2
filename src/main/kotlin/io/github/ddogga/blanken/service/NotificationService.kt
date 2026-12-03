@@ -3,6 +3,7 @@ package io.github.ddogga.blanken.service
 import io.github.ddogga.blanken.dto.common.QuizSetCreatedNotification
 import io.github.ddogga.blanken.dto.common.SseEventType
 import io.github.ddogga.blanken.repository.SseEmitterRepository
+import io.jsonwebtoken.io.IOException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
@@ -45,13 +46,20 @@ class NotificationService(
     fun sendQuizSetCreated(receiverIds: List<Long>, notification: QuizSetCreatedNotification) {
         receiverIds.forEach { receiverId ->
             sseEmitterRepository.findAllByUserId(receiverId).forEach { emitter ->
-                emitter.send(
-                    SseEmitter.event()
-                        // name: SSE 이벤트 이름. 클라이언트는 이 이름으로 알림 종류를 구분한다.
-                        .name(SseEventType.QUIZ_SET_CREATED.name)
-                        // data: SSE 이벤트 내용. 스프링이 QuizSetCreatedNotification 을 JSON 으로 변환해 담는다.
-                        .data(notification)
-                )
+                try{
+                    emitter.send(
+                        SseEmitter.event()
+                            // name: SSE 이벤트 이름. 클라이언트는 이 이름으로 알림 종류를 구분한다.
+                            .name(SseEventType.QUIZ_SET_CREATED.name)
+                            // data: SSE 이벤트 내용. 스프링이 QuizSetCreatedNotification 을 JSON 으로 변환해 담는다.
+                            .data(notification)
+                    )
+                } catch (ex: IOException) {
+                    // 특정 사용자의 SSE 연결이 끊기면 send event시 에러가 발생
+                    // 다른 사용자에게 장애가 전파 되지 않게 try - catch 구문으로 처리
+                    sseEmitterRepository.remove(receiverId, emitter)
+                }
+
             }
         }
     }
