@@ -14,6 +14,8 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
+import org.hibernate.annotations.JdbcTypeCode
+import org.hibernate.type.SqlTypes
 import java.time.Instant
 
 
@@ -39,8 +41,9 @@ class Notification(
     @Column(name = "deep_link", nullable = false, length = 255)
     val deepLink: String,
 
-    @Column(name = "metadata")
-    val metadata: String,
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "metadata", nullable = false, columnDefinition = "jsonb")
+    val metadata: Map<String, Any?> = emptyMap(),
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
