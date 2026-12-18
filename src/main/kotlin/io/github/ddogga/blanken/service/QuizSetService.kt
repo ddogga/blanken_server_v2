@@ -1,11 +1,13 @@
 package io.github.ddogga.blanken.service
 
+import io.github.ddogga.blanken.domain.notification.NotificationType
 import io.github.ddogga.blanken.domain.quiz.Category
 import io.github.ddogga.blanken.domain.quiz.Quiz
 import io.github.ddogga.blanken.domain.quiz.QuizRevision
 import io.github.ddogga.blanken.domain.quiz.QuizSet
 import io.github.ddogga.blanken.domain.quiz.QuizSetOrderEnum
 import io.github.ddogga.blanken.domain.quiz.Visibility
+import io.github.ddogga.blanken.dto.common.NotificationEvent
 import io.github.ddogga.blanken.dto.common.PageResponse
 import io.github.ddogga.blanken.dto.quiz.QuizSetCreateRequest
 import io.github.ddogga.blanken.dto.quiz.QuizSetDetailResponse
@@ -35,7 +37,7 @@ class QuizSetService(
     private val userRepository: UserRepository,
     private val categoryRepository: CategoryRepository,
     private val quizRevisionRepository: QuizRevisionRepository,
-    private val eventPublisher: ApplicationEventPublisher,
+    private val eventPublisher: NotificationEventPublisher,
 ) {
 
     @Transactional
@@ -58,7 +60,11 @@ class QuizSetService(
 
         // 비공개 퀴즈셋은 알리지 않음
         if (savedQuizSet.visibility == Visibility.PUBLIC) {
-            eventPublisher.publishEvent(QuizSetCreatedEvent.from(savedQuizSet))
+            eventPublisher.publishQuizSetCreatedEvent(
+                savedQuizSet.id!!,
+                savedQuizSet.title,
+                owner.nickname!!,
+            )
         }
 
         return QuizSetResponse.from(savedQuizSet)

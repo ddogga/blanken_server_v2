@@ -1,6 +1,5 @@
 package io.github.ddogga.blanken.service
 
-import io.github.ddogga.blanken.dto.common.QuizSetCreatedNotification
 import io.github.ddogga.blanken.dto.common.SseEventType
 import io.github.ddogga.blanken.repository.SseEmitterRepository
 import org.springframework.stereotype.Service
@@ -42,7 +41,7 @@ class NotificationSseService(
     }
 
 
-    fun sendQuizSetCreated(receiverIds: List<Long>, notification: QuizSetCreatedNotification) {
+    fun sendNotification(receiverIds: List<Long>, notification: ) {
         receiverIds.forEach { receiverId ->
             sseEmitterRepository.findAllByUserId(receiverId).forEach { emitter ->
                 try{
@@ -50,7 +49,7 @@ class NotificationSseService(
                         SseEmitter.event()
                             // name: SSE 이벤트 이름. 클라이언트는 이 이름으로 알림 종류를 구분한다.
                             .name(SseEventType.QUIZ_SET_CREATED.name)
-                            // data: SSE 이벤트 내용. 스프링이 QuizSetCreatedNotification 을 JSON 으로 변환해 담는다.
+                            // data: SSE 이벤트 내용. 스프링이 JSON 으로 변환해 담는다.
                             .data(notification)
                     )
                 } catch (ex: IOException) {

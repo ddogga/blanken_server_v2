@@ -8,32 +8,6 @@ import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 
 
-data class NotificationCreateRequest(
-
-    /** 알림을 받는 유저의 id */
-    val receiverId: Long,
-
-    /** 알림 유형 — 서버가 무슨 일이 있어서 이 알림을 만들었는지 */
-    val type: NotificationType,
-
-    /** 클라이언트에 그대로 보여 줄 알림 문구 */
-    val message: String,
-
-    /** 알림이 가리키는 대상의 종류 (예: QUIZ_SET). 이동할 대상이 없는 알림이면 null */
-    val targetType: String? = null,
-
-    /** 알림이 가리키는 대상의 id. targetType 이 null 이면 이 값도 null */
-    val targetId: Long? = null,
-) {
-
-    fun toEntity(receiver: User): Notification = Notification(
-        receiver = receiver,
-        type = type,
-        message = message
-    )
-
-}
-
 
 @Schema(description = "알림 정보")
 data class NotificationResponse(
@@ -72,8 +46,6 @@ data class NotificationResponse(
             receiverId = requireNotNull(notification.receiver.id) { "저장되지 않은 User 는 수신자로 변환할 수 없습니다." },
             type = notification.type,
             message = notification.message,
-            targetType = notification.targetType,
-            targetId = notification.targetId,
             isRead = notification.isRead,
             readAt = notification.readAt,
             createdAt = notification.createdAt,
@@ -81,19 +53,25 @@ data class NotificationResponse(
     }
 }
 
-data class NotificationEvent(
-    val receiverId: Long,
+
+data class NotificationEvent (
     val type: NotificationType,
     val message: String,
-
+    val deepLink: String,
+    val metadata: Map<String, Any?>,
 ) {
     companion object {
-        /** 서버 내부에서 사용하는 이벤트객체와 클라이언트에 나가는 DTO를 분리*/
-        fun from(event: QuizSetCreatedEvent) = NotificationEvent(
-            receiverId = event.quizSetId,
-            ownerId = event.ownerId,
-            ownerNickname = event.ownerNickname,
-            title = event.title,
+        fun from(
+            type: NotificationType,
+            message: String,
+            deepLink: String,
+            metadata: Map<String, Any?>,
+        ): NotificationEvent = NotificationEvent(
+            type = type,
+            message = message,
+            deepLink = deepLink,
+            metadata = metadata
         )
     }
 }
+
