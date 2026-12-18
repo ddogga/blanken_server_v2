@@ -24,7 +24,13 @@ data class NotificationResponse(
     @field:Schema(description = "알림 문구", example = "blanken님이 새 퀴즈셋 '토익 빈출 동사'를 만들었어요.")
     val message: String,
 
+    @field:Schema(description = "알림을 눌렀을 때 이동할 클라이언트 경로", example = "/quiz-sets/12")
+    val deepLink: String,
 
+    @field:Schema(
+        description = "알림 유형별 부가 정보. 키 구성은 notification type 에 따라 다르다",
+    )
+    val metadata: Map<String, Any?>,
 
     @field:Schema(description = "수신자가 이 알림을 읽었는지", example = "false")
     val isRead: Boolean,
@@ -42,6 +48,8 @@ data class NotificationResponse(
             receiverId = requireNotNull(notification.receiver.id) { "저장되지 않은 User 는 수신자로 변환할 수 없습니다." },
             type = notification.type,
             message = notification.message,
+            deepLink = notification.deepLink,
+            metadata = notification.metadata,
             isRead = notification.isRead,
             readAt = notification.readAt,
             createdAt = notification.createdAt,
