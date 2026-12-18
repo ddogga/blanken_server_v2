@@ -1,7 +1,7 @@
 package io.github.ddogga.blanken.controller
 
 import io.github.ddogga.blanken.dto.auth.AuthUser
-import io.github.ddogga.blanken.service.NotificationService
+import io.github.ddogga.blanken.service.NotificationSseService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.MediaType
@@ -15,7 +15,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 @RestController
 @RequestMapping("/api/notifications")
 class NotificationController(
-    private val notificationService: NotificationService,
+    private val notificationSseService: NotificationSseService,
 ) {
 
 
@@ -26,6 +26,6 @@ class NotificationController(
     @Operation(summary = "알림 구독", description = "알림을 받기 위한 SSE 연결을 연다.")
     @GetMapping("/subscribe", produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
     fun subscribe(@AuthenticationPrincipal authUser: AuthUser): SseEmitter =
-        notificationService.subscribe(authUser.userId)
+        notificationSseService.subscribe(authUser.userId)
 
 }
