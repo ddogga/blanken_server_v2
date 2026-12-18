@@ -24,11 +24,7 @@ data class NotificationResponse(
     @field:Schema(description = "알림 문구", example = "blanken님이 새 퀴즈셋 '토익 빈출 동사'를 만들었어요.")
     val message: String,
 
-    @field:Schema(description = "알림을 눌렀을 때 이동할 대상의 종류. 이동할 대상이 없으면 null", example = "QUIZ_SET")
-    val targetType: String?,
 
-    @field:Schema(description = "알림을 눌렀을 때 이동할 대상의 ID. 이동할 대상이 없으면 null", example = "12")
-    val targetId: Long?,
 
     @field:Schema(description = "수신자가 이 알림을 읽었는지", example = "false")
     val isRead: Boolean,

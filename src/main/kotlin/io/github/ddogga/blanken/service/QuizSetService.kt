@@ -64,6 +64,7 @@ class QuizSetService(
                 savedQuizSet.id!!,
                 savedQuizSet.title,
                 owner.nickname!!,
+                owner.id!!,
             )
         }
 

@@ -15,12 +15,14 @@ class NotificationEventPublisher(
         quizSetId : Long,
         quizSetTitle : String,
         ownerNickName : String,
+        ownerId : Long,
     ) {
 
         val metadata = mutableMapOf<String, Any?>()
         metadata["quizSetId"] = quizSetId
         metadata["quizSetTitle"] = quizSetTitle
         metadata["ownerNickName"] = ownerNickName
+        metadata["ownerId"] = ownerId
 
         val event = NotificationEvent.from(
             type = NotificationType.QUIZ_SET_CREATED,
